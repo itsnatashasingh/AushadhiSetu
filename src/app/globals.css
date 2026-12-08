@@ -1,26 +1,80 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-manrope);
+  --font-mono: var(--font-ibm-plex-mono);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: light;
+  --navy: #102b46;
+  --teal: #17afc1;
+  --cyan: #49c6e5;
+  --mist: #eaf3f8;
+  --healthy: #16835d;
+  --warning: #a9630a;
+  --critical: #bd3b42;
+  --insight: #7653a6;
+  --background: #f5f8fa;
+  --foreground: #183248;
+  --card: #ffffff;
+  --card-foreground: #183248;
+  --primary: #102b46;
+  --primary-foreground: #ffffff;
+  --secondary: #eaf3f8;
+  --secondary-foreground: #26465d;
+  --muted: #f1f5f7;
+  --muted-foreground: #6a7e8d;
+  --border: #dce6eb;
+  --input: #dce6eb;
+  --ring: #17afc1;
+  --radius: 0.75rem;
+  --sidebar: #102b46;
+  --sidebar-foreground: #eaf3f8;
+  --sidebar-muted: #9fb3c1;
+  --sidebar-border: #29455d;
+  --sidebar-active: #1b3d58;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
+  min-height: 100vh;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: #c8eff3;
+  color: var(--navy);
 }
