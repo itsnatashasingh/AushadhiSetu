@@ -48,14 +48,20 @@ const navigationSections: { label: string; items: NavigationItem[] }[] = [
 
 type AppSidebarProps = {
   isOpen: boolean;
+  isDesktop: boolean;
   onClose: () => void;
 };
 
-export function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
+export function AppSidebar({
+  isOpen,
+  isDesktop,
+  onClose,
+}: AppSidebarProps) {
   const pathname = usePathname();
 
   return (
     <aside
+      inert={!isDesktop && !isOpen}
       aria-label="Main navigation"
       className={`fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col border-r border-[var(--sidebar-border)] bg-[var(--sidebar)] text-[var(--sidebar-foreground)] transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0 ${
         isOpen ? "translate-x-0" : "-translate-x-full"
@@ -81,6 +87,7 @@ export function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
         </Link>
         <button
           type="button"
+          data-mobile-navigation-close
           aria-label="Close navigation"
           onClick={onClose}
           className="rounded-md p-2 text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-active)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cyan)] lg:hidden"

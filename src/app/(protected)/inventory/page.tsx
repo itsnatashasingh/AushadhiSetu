@@ -9,6 +9,7 @@ import {
   listFacilities,
   listMedicines,
 } from "@/lib/database/queries";
+import { formatDateOnly } from "@/lib/date-format";
 import type { Facility, InventoryBatch, Medicine } from "@/lib/database/schemas";
 
 export const metadata: Metadata = {
@@ -143,7 +144,7 @@ function InventoryTable({ data }: { data: InventoryData }) {
                   <td className="px-5 py-3.5">
                     <span className={`inline-flex items-center gap-1.5 ${expired ? "text-[var(--critical)]" : "text-[var(--foreground)]"}`}>
                       <CalendarClock aria-hidden="true" size={13} />
-                      {new Date(`${batch.expires_on}T00:00:00.000Z`).toLocaleDateString()}
+                      {formatDateOnly(batch.expires_on)}
                       {expired && <span className="text-[10px] font-semibold">Expired</span>}
                     </span>
                   </td>
