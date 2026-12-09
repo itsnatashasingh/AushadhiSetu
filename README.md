@@ -91,6 +91,14 @@ The protected home route (`/`) composes one authenticated stockout dashboard wit
 
 The facility selector applies to every overview section. Forecast and expiry rows are restricted to that facility, transfer opportunities include its donor or recipient role, and procurement displays needs assigned to that facility; redistribution allocations remain globally evaluated so filtering does not imply a different network-wide transfer plan. The dashboard is labeled `SIMULATED SUPPLY INTELLIGENCE`, displays the fixture evaluation date, and requires complete persisted fixture verification. Its projections are historical simulations for human review, not live clinical, inventory-count, transfer, or procurement decisions.
 
+## Inventory receiving
+
+Inventory receiving is implemented on the protected Inventory page. A signed-in user with an active `owner`, `admin`, or `planner` membership for a facility can submit a medicine, positive quantity, batch/lot number, optional manufacturing date, expiry date, and received date. The server validates the values, checks the user's membership and medicine, and inserts through the authenticated Supabase server client. Existing lots are not overwritten; the existing facility/medicine/batch uniqueness constraint rejects duplicates. Database RLS remains authoritative, and viewers cannot receive stock.
+
+Automated unit tests cover valid input and insert mapping, zero and negative quantities, date validation, missing medicines, viewer and facility authorization, duplicate-lot conflicts, and database errors (`src/lib/inventory/receive-stock.test.ts`). Live verification could not complete a successful insert or duplicate-lot check: the available account had active `viewer` memberships at all eight facilities, and no authorized owner, admin, or planner account was available for testing. A valid-shaped viewer receipt attempt was rejected with HTTP 403; zero and negative quantities were rejected with HTTP 400. The inventory row count remained 163, and no test rows were created. No RLS permissions were bypassed or changed.
+
+The current receiving form does not capture supplier or unit-cost information. The database has no supplier field on inventory batches, and unit cost is stored as unknown (`null`).
+
 ## Scripts and tests
 
 ```bash
@@ -102,8 +110,8 @@ npm run build           # Create a production build
 npm run seed:synthetic   # Insert and verify the deterministic dataset
 ```
 
-Tests cover sign-in credential validation, active facility membership and role decisions, Supabase row mapping, inventory aggregation, batch constraints, query error propagation, environment validation, seed repeatability, relational integrity, scenario stock levels, and daily history completeness.
+Tests cover sign-in credential validation, active facility membership and role decisions, Supabase row mapping, inventory aggregation, stock receipt validation and authorization, batch constraints, query error propagation, environment validation, seed repeatability, relational integrity, scenario stock levels, and daily history completeness.
 
 ## Data access and limitations
 
-Queries are server-side, validate returned Supabase records, report query errors, and paginate inventory, consumption history, suppliers, and supplier–medicine relationships. RLS requires active facility membership for facility data; the medicines catalog is readable to authenticated users. Real-world forecasting, expiry projections, redistribution, and procurement recommendations remain withheld until genuine history-completeness and physical inventory-count evidence are available. Expiry, redistribution, and procurement projections are historical synthetic estimates only. Procurement suggestions do not create or submit orders, and transfer persistence/execution is not implemented. The seed does not apply migrations, create users, or assert that a database has been migrated. Do not treat this prototype as clinical guidance or operational decision support. AI recommendations and reports are not implemented.
+Queries are server-side, validate returned Supabase records, report query errors, and paginate inventory, consumption history, suppliers, and supplier–medicine relationships. RLS requires active facility membership for facility data; the medicines catalog is readable to authenticated users. Real-world forecasting, expiry projections, redistribution, and procurement recommendations remain withheld until genuine history-completeness and physical inventory-count evidence are available. Expiry, redistribution, and procurement projections are historical synthetic estimates only. Synthetic analytics must not be represented as real-world operational predictions, clinical guidance, or operational decision support. Procurement suggestions do not create or submit orders, and transfer persistence/execution is not implemented. The seed does not apply migrations, create users, or assert that a database has been migrated. AI recommendations and reports are not implemented.

@@ -4,12 +4,14 @@ import type { Metadata } from "next";
 import { AlertCircle, Boxes, CalendarClock, Database } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getPublicSupabaseEnv, SupabaseConfigurationError } from "@/lib/env";
+import { membershipHasRole, parseActiveMemberships } from "@/lib/auth/access";
 import {
   fetchInventoryBatches,
   listFacilities,
   listMedicines,
 } from "@/lib/database/queries";
 import { formatDateOnly } from "@/lib/date-format";
+import { ReceiveStockForm } from "@/components/inventory/receive-stock-form";
 import type { Facility, InventoryBatch, Medicine } from "@/lib/database/schemas";
 
 export const metadata: Metadata = {
@@ -21,6 +23,7 @@ type InventoryData = {
   facilities: Facility[];
   medicines: Medicine[];
   batches: InventoryBatch[];
+  receivingFacilities: Pick<Facility, "id" | "name">[];
 };
 
 function InventoryLoading() {
@@ -179,12 +182,50 @@ async function InventoryContent() {
   let data: InventoryData;
   try {
     const client = await createSupabaseServerClient();
-    const [facilities, medicines, batches] = await Promise.all([
+    const { data: authData, error: authError } = await client.auth.getUser();
+    if (authError || !authData.user) {
+      throw new Error(
+        authError
+          ? "Could not verify the authenticated user for inventory access."
+          : "An authenticated session is required for inventory access.",
+      );
+    }
+
+    const [facilities, medicines, batches, membershipResult] = await Promise.all([
       listFacilities(client),
       listMedicines(client),
       fetchInventoryBatches({}, client),
+      client
+        .from("facility_members")
+        .select("facility_id, user_id, role, is_active")
+        .eq("user_id", authData.user.id)
+        .eq("is_active", true),
     ]);
-    data = { facilities, medicines, batches };
+    if (membershipResult.error) {
+      throw new Error("Could not verify facility permissions for stock receiving.");
+    }
+    const memberships = parseActiveMemberships(
+      membershipResult.data,
+      authData.user.id,
+    );
+    const permittedFacilityIds = new Set(
+      memberships
+        .filter((membership) =>
+          membershipHasRole(membership, ["owner", "admin", "planner"]),
+        )
+        .map(({ facility_id }) => facility_id),
+    );
+    data = {
+      facilities,
+      medicines,
+      batches,
+      receivingFacilities: facilities
+        .filter(
+          (facility) =>
+            facility.is_active && permittedFacilityIds.has(facility.id),
+        )
+        .map(({ id, name }) => ({ id, name })),
+    };
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "The inventory query failed unexpectedly.";
@@ -198,7 +239,21 @@ async function InventoryContent() {
     );
   }
 
-  return <InventoryTable data={data} />;
+  return (
+    <div className="space-y-5">
+      <ReceiveStockForm
+        facilities={data.receivingFacilities}
+        medicines={data.medicines.map((medicine) => ({
+          id: medicine.id,
+          name: medicine.generic_name,
+          strength: medicine.strength,
+          dosage_form: medicine.dosage_form,
+          unit_of_measure: medicine.unit_of_measure,
+        }))}
+      />
+      <InventoryTable data={data} />
+    </div>
+  );
 }
 
 export default function InventoryPage() {

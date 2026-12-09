@@ -160,8 +160,10 @@ export type Database = {
       >;
       inventory_batches: Table<
         InventoryBatchRow,
-        Omit<InventoryBatchRow, "created_at" | "updated_at"> &
-          Partial<Pick<InventoryBatchRow, "created_at" | "updated_at">>
+        Omit<InventoryBatchRow, "id" | "created_at" | "updated_at"> &
+          Partial<
+            Pick<InventoryBatchRow, "id" | "created_at" | "updated_at">
+          >
       >;
       consumption_records: Table<
         ConsumptionRecordRow,
