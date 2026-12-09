@@ -27,7 +27,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Configure the public Supabase URL and publishable/anon key, then sign in with an account provisioned by your Supabase administrator. Public self-registration is not implemented.
+Open [[http://aushadhisetu-ten.vercel.app/](https://aushadhisetu-ten.vercel.app/)]. Configure the public Supabase URL and publishable/anon key, then sign in with an account provisioned by your Supabase administrator. Public self-registration is not implemented.
 
 ## Supabase setup
 
